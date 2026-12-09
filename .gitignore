@@ -1,0 +1,14 @@
+# Entorno virtual
+venv/
+
+# Caché de Python y pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Base de datos local y archivos de prueba
+*.db
+*.sqlite3
+
+# Configuración de editores
+.vscode/
