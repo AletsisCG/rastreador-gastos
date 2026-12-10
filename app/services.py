@@ -1,3 +1,5 @@
+import csv
+from app.exceptions import GastosError
 from app.database import (DB_GASTOS, get_db_connection)
 from app.models import (Movimiento, Presupuesto)
 
@@ -173,4 +175,36 @@ def evaluar_presupuesto(presupuesto_id: int, db_path: str = DB_GASTOS) -> dict:
             'excedido': total_gastado > presupuesto['monto_max']
         }
         
+def importar_movimientos_csv(ruta_archivo: str, db_path: str = DB_GASTOS) -> dict:
+    """
+    Importa movimientos desde un archivo CSV.
+    
+    Args:
+        ruta_archivo: Ruta del archivo CSV.
+        db_path: Ruta de la base de datos.
         
+    Returns:
+        Diccionario con la cantidad de movimientos importados y los errores.
+    """
+    importados = 0
+    errores = []
+
+    with open(ruta_archivo, mode = 'r', encoding = 'utf-8') as file: 
+        reader = csv.DictReader(file)
+
+        for linea_num, fila in enumerate(reader, start=2):
+            try:
+                movimiento = Movimiento(
+                    tipo = fila["tipo"].strip(),
+                    monto = float(fila["monto"]),
+                    fecha = fila["fecha"].strip(),
+                    hora = fila["hora"].strip(),
+                    categoria = fila["categoria"].strip(),
+                    nombre = fila["nombre"].strip()
+                )
+                registrar_movimiento(movimiento, db_path)
+                importados += 1
+            except (GastosError, ValueError, KeyError) as e:
+                errores.append(f"Línea {linea_num}: {str(e)}")
+                
+    return {"importados": importados, "errores": errores}
